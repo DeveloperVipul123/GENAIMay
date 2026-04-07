@@ -1,0 +1,39 @@
+<div class="app">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <button class="new-chat-btn" (click)="createNewChat()">+ New Chat</button>
+
+    <div *ngFor="let chat of chatList"
+         (click)="loadChat(chat._id)"
+         [class.active]="chat._id === currentChatId"
+         class="chat-item">
+      {{ chat.title || 'New Chat' }}
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-container">
+
+    <div class="chat-box">
+      <div *ngFor="let msg of messages"
+           [ngClass]="msg.role === 'user' ? 'user-msg' : 'ai-msg'">
+
+        <div class="bubble">
+          {{ msg.content }}
+        </div>
+
+      </div>
+
+      <div *ngIf="isLoading" class="typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <input [(ngModel)]="userInput" placeholder="Type your message..." />
+      <button (click)="sendMessage()">➤</button>
+    </div>
+
+  </div>
+</div>
