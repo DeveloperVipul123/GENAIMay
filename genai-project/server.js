@@ -29,13 +29,38 @@ app.post("/new-chat", async (req, res) => {
 });
 
 
+app.get("/chat/:chatId", async (req, res) => {
+  const { chatId } = req.params;
+
+  try {
+    const chat = await Chat.findById(chatId);
+
+    if (!chat) {
+      return res.status(404).json({ error: "Chat not found" });
+    }
+
+    res.json(chat);
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load chat" });
+  }
+});
+
 app.post("/chat/:chatId", async (req, res) => {
   const { chatId } = req.params;
   const userMessage = req.body.message;
 
-  const chat = await Chat.findById(chatId);
+//   const chat = await Chat.findById(chatId);
 
-  chat.messages.push({ role: "user", content: userMessage });
+//   chat.messages.push({ role: "user", content: userMessage });
+
+const chat = await Chat.findById(chatId);
+
+// ✅ If first message → set title
+if (chat.messages.length === 0) {
+  chat.title = userMessage.substring(0, 30); // first 30 chars
+}
+
+chat.messages.push({ role: "user", content: userMessage });
 
   const response = await openai.chat.completions.create({
     model: "meta-llama/llama-3-8b-instruct",
@@ -58,6 +83,17 @@ app.get("/chats", async (req, res) => {
 });
 
 
+
+app.delete("/chat/:chatId", async (req, res) => {
+  const { chatId } = req.params;
+
+  try {
+    await Chat.findByIdAndDelete(chatId);
+    res.json({ message: "Chat deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ error: "Failed to delete chat" });
+  }
+});
 
 
 app.listen(3000, () => {

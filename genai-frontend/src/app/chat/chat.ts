@@ -49,14 +49,20 @@ export class Chat implements AfterViewChecked,OnInit  {
   }
 
   // ✅ Load selected chat
-  loadChat(chatId: string) {
-    this.currentChatId = chatId;
+loadChat(chatId: string) {
+  this.currentChatId = chatId;
 
-    this.http.get<any>(`http://localhost:3000/chat/${chatId}`)
-      .subscribe(chat => {
-        this.messages = chat.messages;
-      });
-  }
+  this.http.get<any>(`http://localhost:3000/chat/${chatId}`)
+    .subscribe(chat => {
+      this.messages = chat.messages;
+
+      // ✅ scroll to bottom after loading
+      setTimeout(() => {
+        const chatBox = document.querySelector('.chat-box');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }, 100);
+    });
+}
 
   // ✅ Send message
   sendMessage() {
@@ -98,7 +104,7 @@ sendMessageToChat(userMsg: string) {
 
 
       
-this.typeMessage(fullText, aiMessage);
+this.typeMessage(fullText, aiMessage); 
 
       
     },
@@ -111,6 +117,25 @@ this.typeMessage(fullText, aiMessage);
       this.isLoading = false;
     }
   });
+}
+
+
+deleteChat(chatId: string) {
+
+  if (!confirm("Delete this chat?")) return; // optional safety
+
+  this.http.delete(`http://localhost:3000/chat/${chatId}`)
+    .subscribe(() => {
+
+      // remove from sidebar
+      this.chatList = this.chatList.filter(c => c._id !== chatId);
+
+      // if current chat deleted → reset UI
+      if (this.currentChatId === chatId) {
+        this.currentChatId = '';
+        this.messages = [];
+      }
+    });
 }
 
 typeMessage(fullText: string, aiMessage: any) {

@@ -4,12 +4,24 @@
   <div class="sidebar">
     <button class="new-chat-btn" (click)="createNewChat()">+ New Chat</button>
 
-    <div *ngFor="let chat of chatList"
-         (click)="loadChat(chat._id)"
-         [class.active]="chat._id === currentChatId"
-         class="chat-item">
-      {{ chat.title || 'New Chat' }}
-    </div>
+   <div *ngFor="let chat of chatList"
+     [class.active]="chat._id === currentChatId"
+     class="chat-item">
+
+  <!-- ✅ Click title → load chat -->
+  <span (click)="loadChat(chat._id)" class="chat-title">
+    {{ chat.title ? chat.title : 'New Chat' }}
+  </span>
+
+  <!-- ❌ Delete button -->
+  <button class="delete-btn"
+          (click)="deleteChat(chat._id); $event.stopPropagation()">
+    🗑
+  </button>
+
+</div>
+
+
   </div>
 
   <!-- Chat Area -->
