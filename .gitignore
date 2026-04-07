@@ -1,5 +1,6 @@
 node_modules/
 .env
-dist/
+genai-frontend/node_modules/
+genai-project/node_modules/
 .angular/
-.vscode/
+dist/
