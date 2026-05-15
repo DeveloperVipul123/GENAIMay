@@ -4,11 +4,18 @@ import dotenv from "dotenv";
 import cors from "cors";
 import connectDB from "./db.js";
 import Chat from "./chatModel.js";
+import multer from "multer";
+import fs from "fs";
+import { createRequire } from "module";
+const require = createRequire(import.meta.url);
+
+const pdfParse = require("pdf-parse");
 
 dotenv.config();
 connectDB();
 
 
+const upload = multer({ dest: "uploads/" });
 
 const app = express();
 app.use(cors());
@@ -99,3 +106,38 @@ app.delete("/chat/:chatId", async (req, res) => {
 app.listen(3000, () => {
   console.log("Server running on http://localhost:3000");
 });
+
+let pdfText = ""; // global storage (simple version)
+
+app.post("/upload-pdf", upload.single("file"), async (req, res) => {
+  try {
+    const dataBuffer = fs.readFileSync(req.file.path);
+    const data = await pdfParse(dataBuffer);
+
+    pdfText = data.text; // store extracted text
+
+    res.json({ message: "PDF uploaded successfully" });
+  } catch (err) {
+    res.status(500).json({ error: "PDF processing failed" });
+  }
+});
+
+/**
+ * @swagger
+ * /upload-pdf:
+ *   post:
+ *     summary: Upload PDF file
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: PDF uploaded successfully
+ */
